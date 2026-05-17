@@ -1,0 +1,8 @@
+{
+  "name": "Bespoke Tailor Shop Manager",
+  "description": "A comprehensive bilingual (English + Urdu) tailor shop management system with measurement tracking, invoicing, and analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

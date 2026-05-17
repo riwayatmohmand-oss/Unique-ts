@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer personal details",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "phone", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Tailor order with measurements, styles, and payment",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "completed", "delivered"] },
+        "measurements": {
+          "type": "object",
+          "properties": {
+            "length": { "type": "string" },
+            "width": { "type": "string" },
+            "shoulder": { "type": "string" },
+            "sleeves": { "type": "string" },
+            "chest": { "type": "string" },
+            "shalwar": { "type": "string" },
+            "painsa": { "type": "string" },
+            "munda": { "type": "string" },
+            "side": { "type": "string" },
+            "cuff_measurement": { "type": "string" },
+            "collar_measurement": { "type": "string" }
+          }
+        },
+        "style": {
+          "type": "object",
+          "properties": {
+            "collar": { "type": "string" },
+            "daman": { "type": "string" },
+            "cuff": { "type": "string" },
+            "patti": { "type": "string" },
+            "pockets": { "type": "string" }
+          }
+        },
+        "notes": { "type": "string" },
+        "payment": {
+          "type": "object",
+          "properties": {
+            "total": { "type": "number" },
+            "advance": { "type": "number" },
+            "dueDate": { "type": "string", "format": "date-time" },
+            "status": { "type": "string", "enum": ["paid", "due", "overdue"] }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "customerId", "status", "payment", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "type": "object", "properties": { "email": { "type": "string" }, "createdAt": { "type": "string", "format": "date-time" } }, "required": ["email", "createdAt"] },
+      "description": "User profile"
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Orders created by shop owners for customers."
+    }
+  }
+}

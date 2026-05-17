@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Validation Blueprint for Order
+    function isValidOrder(data) {
+      return data.keys().hasAll(['id', 'customerName', 'customerPhone', 'customerAddress', 'measurements', 'style', 'notes', 'totalAmount', 'advancePaid', 'dueDate', 'status', 'createdAt'])
+        && data.id is string
+        && data.customerName is string && data.customerName.size() <= 200
+        && data.customerPhone is string && data.customerPhone.size() <= 50
+        && data.customerAddress is string && data.customerAddress.size() <= 1000
+        && data.measurements is map
+        && data.style is map
+        && data.notes is string && data.notes.size() <= 5000
+        && data.totalAmount is number
+        && data.advancePaid is number
+        && data.dueDate is string && data.dueDate.size() <= 50
+        && data.status in ['pending', 'completed', 'delivered']
+        && data.createdAt is number;
+    }
+
+    // 2. Users Collection
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      // We don't explicitly create User records in this app yet, but if we do, this is allowed
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId);
+      
+      // 3. Orders Subcollection
+      match /orders/{orderId} {
+        allow read, list: if isOwner(userId);
+        allow create: if isOwner(userId)
+                      && isValidId(orderId)
+                      && isValidOrder(incoming());
+        allow update: if isOwner(userId)
+                      && isValidId(orderId)
+                      && isValidOrder(incoming())
+                      && incoming().id == existing().id
+                      && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

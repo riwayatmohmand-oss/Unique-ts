@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: var(--app-primary);
+  --color-primary-hover: var(--app-primary-hover);
+  --color-primary-soft: var(--app-primary-soft);
+}
+
+@layer base {
+  :root {
+    --app-primary: #000000;
+    --app-primary-hover: #1f2937;
+    --app-primary-soft: #f3f4f6;
+  }
+  :root[data-theme="navy"] {
+    --app-primary: #1e3a8a;
+    --app-primary-hover: #1e40af;
+    --app-primary-soft: #eff6ff;
+  }
+  :root[data-theme="emerald"] {
+    --app-primary: #047857;
+    --app-primary-hover: #059669;
+    --app-primary-soft: #ecfdf5;
+  }
+  :root[data-theme="ruby"] {
+    --app-primary: #be123c;
+    --app-primary-hover: #e11d48;
+    --app-primary-soft: #fff1f2;
+  }
+  
+  body {
+    @apply antialiased text-gray-900 bg-gray-50;
+  }
+}
+
+@layer utilities {
+  .print-hide {
+    @media print {
+      display: none !important;
+    }
+  }
+  .print-only {
+    display: none !important;
+    @media print {
+      display: block !important;
+    }
+  }
+}
